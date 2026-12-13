@@ -1,0 +1,925 @@
+// ============================================================================
+// AQZS Education Platform
+// Proposed Production Database Schema (PostgreSQL Free-Tier via Prisma ORM)
+//
+// Design Goals:
+// 1. 100% Data-Driven Exam Catalogue:
+//    Category -> ExamOrBoard -> ClassOrGroup -> Subject -> Unit -> Chapter -> Topic
+//    Supports NEET, JEE Main/Adv, Class X & XII (CBSE, IB, IGCSE, State Boards),
+//    TNPSC (Group I, II, IIA, IV, etc.), and future publisher-added exams.
+// 2. Preserves compatibility IDs (`legacyId`, `aqzsId`, `boardKey`) with
+//    existing AQZS Physics MongoDB / `nta-exam-app` records.
+// 3. Server-authoritative Mock Test Engine, Idempotent Submissions,
+//    Question Versioning, Import Auditing, What's New Carousel, Targeted Push,
+//    Google Play Billing Subscriptions, RBAC Audit Logs, and Minor Privacy.
+// ============================================================================
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ----------------------------------------------------------------------------
+// Enums
+// ----------------------------------------------------------------------------
+
+enum UserRole {
+  STUDENT
+  PARENT_GUARDIAN
+  SUPPORT_VIEWER
+  ANNOUNCEMENT_MANAGER
+  QUESTION_EDITOR
+  TEST_MANAGER
+  PUBLISHER_MANAGER
+  SUPER_ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  PENDING_PARENTAL_CONSENT
+  DELETION_REQUESTED
+  DELETED
+}
+
+enum CatalogueKind {
+  ENTRANCE
+  SCHOOL_BOARD
+  STATE_BOARD
+  PUBLIC_SERVICE
+  CUSTOM
+}
+
+enum QuestionFormat {
+  SINGLE_CORRECT
+  MULTIPLE_CORRECT
+  NUMERICAL
+  ASSERTION_REASON
+  MATCH_FOLLOWING
+  PASSAGE_BASED
+  DESCRIPTIVE_MARK_SCHEME
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum ContentStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  PUBLISHED
+  UNPUBLISHED
+  ARCHIVED
+}
+
+enum TestStatus {
+  DRAFT
+  IN_REVIEW
+  SCHEDULED
+  PUBLISHED
+  PAUSED
+  EXPIRED
+  ARCHIVED
+}
+
+enum AccessTier {
+  FREE
+  PLAN_INCLUDED
+  PAID_SINGLE
+}
+
+enum AnswerReleaseRule {
+  IMMEDIATE_AFTER_SUBMIT
+  AFTER_TEST_WINDOW_ENDS
+  MANUAL_PUBLISHER_RELEASE
+  NEVER_ANSWERS_ONLY_SCORE
+}
+
+enum SessionStatus {
+  ACTIVE
+  PAUSED
+  SUBMITTED
+  AUTO_SUBMITTED
+  INVALIDATED
+}
+
+enum ResponseStatus {
+  NOT_VISITED
+  NOT_ANSWERED
+  ANSWERED
+  MARKED_FOR_REVIEW
+  ANSWERED_AND_MARKED
+}
+
+enum EvaluationResult {
+  CORRECT
+  INCORRECT
+  PARTIAL
+  UNATTEMPTED
+}
+
+enum AnnouncementStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  EXPIRED
+  ARCHIVED
+}
+
+enum NotificationDeliveryStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  FAILED
+  SUPPRESSED_PREFERENCE
+  SUPPRESSED_DUPLICATE
+}
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+  IN_GRACE_PERIOD
+  ON_HOLD
+  PAUSED
+  CANCELED
+  EXPIRED
+  REVOKED
+}
+
+enum ImportBatchStatus {
+  VALIDATING
+  REVIEW_REQUIRED
+  APPROVED
+  IMPORTED
+  FAILED
+}
+
+// ----------------------------------------------------------------------------
+// 1. Users, Auth, Student Profiles & Minor Privacy
+// ----------------------------------------------------------------------------
+
+model User {
+  id                  String        @id @default(cuid())
+  email               String?       @unique
+  phone               String?       @unique
+  firebaseUid         String?       @unique
+  passwordHash        String?       // Argon2id / bcrypt for admin portal accounts
+  displayName         String
+  role                UserRole      @default(STUDENT)
+  status              AccountStatus @default(ACTIVE)
+  isMinor             Boolean       @default(false)
+  parentEmail         String?
+  parentalConsentAt   DateTime?
+  privacyPolicyVer    String?
+  deletionRequestedAt DateTime?
+  lastLoginAt         DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  studentProfile      StudentProfile?
+  pushTokens          PushDeviceToken[]
+  notificationPrefs   NotificationPreference?
+  notifications       UserNotification[]
+  testAttempts        TestAttempt[]
+  bookmarks           QuestionBookmark[]
+  subscriptions       UserSubscription[]
+  auditLogs           AdminAuditLog[]        @relation("ActorAuditLogs")
+  importBatches       ImportBatch[]
+
+  @@index([role, status])
+  @@map("users")
+}
+
+model StudentProfile {
+  userId              String   @id
+  standardOrGroup     String?  // e.g. "Class X", "Class XII", "UG", "TNPSC Group II"
+  stateCode           String?  // e.g. "TN", "MH", "KA"
+  primaryBoardId      String?
+  preferredLanguage   String   @default("en")
+  onboardingCompleted Boolean  @default(false)
+  updatedAt           DateTime @updatedAt
+
+  user                User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  primaryBoard        ExamOrBoard?       @relation(fields: [primaryBoardId], references: [id])
+  selectedTracks      StudentExamTrack[]
+  learningProgress    LearningProgress[]
+
+  @@map("student_profiles")
+}
+
+model StudentExamTrack {
+  id               String   @id @default(cuid())
+  studentId        String
+  examOrBoardId    String
+  classOrGroupId   String?
+  preferredSubjectIds String[] // JSON/array of selected subject IDs
+  isPrimary        Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  student          StudentProfile @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  examOrBoard      ExamOrBoard    @relation(fields: [examOrBoardId], references: [id], onDelete: Cascade)
+  classOrGroup     ClassOrGroup?  @relation(fields: [classOrGroupId], references: [id])
+
+  @@unique([studentId, examOrBoardId, classOrGroupId])
+  @@map("student_exam_tracks")
+}
+
+// ----------------------------------------------------------------------------
+// 2. Dynamic, Data-Driven Exam Catalogue
+//    ExamCategory -> ExamOrBoard -> ClassOrGroup -> Subject -> Unit -> Chapter -> Topic
+// ----------------------------------------------------------------------------
+
+model ExamCategory {
+  id           String        @id // e.g. "cat-entrance", "cat-school-boards", "cat-tnpsc"
+  slug         String        @unique
+  name         String
+  description  String?
+  kind         CatalogueKind
+  iconName     String?
+  accentColor  String?
+  displayOrder Int           @default(0)
+  isActive     Boolean       @default(true)
+  isArchived   Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  exams        ExamOrBoard[]
+
+  @@index([isActive, displayOrder])
+  @@map("exam_categories")
+}
+
+model ExamOrBoard {
+  id              String   @id // e.g. "board-cbse", "exam-neet", "exam-tnpsc", "board-ib"
+  categoryId      String
+  key             String   @unique // Compatibility with existing AQZS board keys
+  name            String
+  shortName       String
+  stateCode       String?  // Set for State Boards e.g. "TN", "MH"
+  countryCode     String   @default("IN")
+  description     String?
+  defaultMarking  Json?    // Default marking rule JSON (+4/-1, +1/0, etc.)
+  displayOrder    Int      @default(0)
+  isActive        Boolean  @default(true)
+  isArchived      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  category        ExamCategory       @relation(fields: [categoryId], references: [id])
+  classesOrGroups ClassOrGroup[]
+  syllabi         SyllabusMapping[]
+  studentProfiles StudentProfile[]
+  studentTracks   StudentExamTrack[]
+  mockTests       MockTest[]
+
+  @@index([categoryId, isActive, displayOrder])
+  @@index([stateCode])
+  @@map("exams_or_boards")
+}
+
+model ClassOrGroup {
+  id            String   @id // e.g. "class-10", "class-12", "tnpsc-group-1", "tnpsc-group-2a"
+  examOrBoardId String?  // Null when shared reference class, or scoped to specific board/exam
+  key           String   @unique
+  name          String   // e.g. "Class X", "Group IIA", "UG Entrance"
+  code          String   // e.g. "X", "XII", "GRP1", "GRP2A", "UG"
+  displayOrder  Int      @default(0)
+  isActive      Boolean  @default(true)
+  isArchived    Boolean  @default(false)
+
+  examOrBoard   ExamOrBoard?       @relation(fields: [examOrBoardId], references: [id])
+  syllabi       SyllabusMapping[]
+  studentTracks StudentExamTrack[]
+  mockTests     MockTest[]
+
+  @@index([examOrBoardId, displayOrder])
+  @@map("classes_or_groups")
+}
+
+model Subject {
+  id           String   @id // e.g. "subject-physics", "subject-general-tamil"
+  key          String   @unique
+  name         String
+  iconName     String?
+  colorHex     String?
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+
+  syllabi      SyllabusMapping[]
+  mockTests    MockTest[]
+  testSections MockTestSection[]
+
+  @@map("subjects")
+}
+
+/// Board/Exam-specific Syllabus container so CBSE Class X Science, IB Physics HL,
+/// IGCSE Physics 0625, and TN State Board Class X Science each keep distinct trees.
+model SyllabusMapping {
+  id             String   @id @default(cuid())
+  examOrBoardId  String
+  classOrGroupId String
+  subjectId      String
+  syllabusCode   String?  // e.g. "IGCSE-0625", "IB-PHY-HL", "TN-SAMACHEER-X"
+  academicYear   String?  // e.g. "2026-27"
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  examOrBoard    ExamOrBoard  @relation(fields: [examOrBoardId], references: [id])
+  classOrGroup   ClassOrGroup @relation(fields: [classOrGroupId], references: [id])
+  subject        Subject      @relation(fields: [subjectId], references: [id])
+  units          Unit[]
+
+  @@unique([examOrBoardId, classOrGroupId, subjectId])
+  @@map("syllabus_mappings")
+}
+
+model Unit {
+  id           String  @id
+  syllabusId   String
+  volumeName   String? // "Part I", "Volume 1", "Core", "AHL"
+  name         String
+  displayOrder Int     @default(0)
+  isActive     Boolean @default(true)
+
+  syllabus     SyllabusMapping @relation(fields: [syllabusId], references: [id], onDelete: Cascade)
+  chapters     Chapter[]
+
+  @@index([syllabusId, displayOrder])
+  @@map("units")
+}
+
+model Chapter {
+  id           String  @id
+  unitId       String
+  chapterNo    Int
+  name         String
+  summary      String?
+  displayOrder Int     @default(0)
+  isActive     Boolean @default(true)
+  isArchived   Boolean @default(false)
+
+  unit         Unit               @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  topics       Topic[]
+  questions    QuestionTaxonomy[]
+  progress     LearningProgress[]
+
+  @@index([unitId, displayOrder])
+  @@map("chapters")
+}
+
+model Topic {
+  id           String  @id
+  chapterId    String
+  name         String
+  displayOrder Int     @default(0)
+  isActive     Boolean @default(true)
+
+  chapter      Chapter            @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  questions    QuestionTaxonomy[]
+
+  @@index([chapterId, displayOrder])
+  @@map("topics")
+}
+
+// ----------------------------------------------------------------------------
+// 3. Question Bank, Media Assets, Versioning & Bulk Import
+// ----------------------------------------------------------------------------
+
+model MediaAsset {
+  id           String   @id @default(cuid())
+  storageKey   String   @unique // Cloudinary public_id or S3 key
+  cdnUrl       String
+  mimeType     String
+  width        Int?
+  height       Int?
+  sizeBytes    Int
+  sha256       String
+  sourcePath   String?  // Original relative path from legacy import
+  uploadedById String?
+  createdAt    DateTime @default(now())
+
+  @@index([sha256])
+  @@map("media_assets")
+}
+
+model Passage {
+  id             String   @id @default(cuid())
+  title          String?
+  body           String
+  imageAssetId   String?
+  latexPackages  String[]
+  createdAt      DateTime @default(now())
+
+  questions      Question[]
+
+  @@map("passages")
+}
+
+model Question {
+  id               String         @id @default(cuid())
+  aqzsId           String?        @unique
+  legacyId         String?        @unique // Preserves MongoDB `id` from aqzs_physics
+  format           QuestionFormat
+  difficulty       Difficulty     @default(MEDIUM)
+  status           ContentStatus  @default(DRAFT)
+  version          Int            @default(1)
+
+  // Rich content (LaTeX + mhchem + tables stored cleanly; rendered client-side)
+  stem             String
+  stemNormalizedHash String       // Used for duplicate detection during import
+  stemImageUrl     String?
+  explanation      String?
+  explanationImgUrl String?
+  latexPackages    String[]
+
+  // Format-specific payloads
+  numericAnswer    Float?
+  numericTolerance Float?
+  decimalPlaces    Int?
+  assertionText    String?
+  reasonText       String?
+  assertionCorrectIdx Int?
+  matchPairsJson   Json?          // For MATCH_FOLLOWING questions
+  markSchemeJson   Json?          // For DESCRIPTIVE_MARK_SCHEME (steps, markSplit)
+
+  passageId        String?
+  defaultMarks     Float          @default(4)
+  defaultNegMarks  Float          @default(-1)
+  sourceRef        String?        // e.g. "NEET 2024", "TN Samacheer X Sci", "CBSE SQP"
+  ownershipMeta    String?
+  importBatchId    String?
+  qualityFlags     String[]       // e.g. ["MISSING_EXPLANATION", "SUPERSCRIPT_CHECK"]
+
+  createdById      String?
+  approvedById     String?
+  publishedAt      DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  passage          Passage?           @relation(fields: [passageId], references: [id])
+  importBatch      ImportBatch?       @relation(fields: [importBatchId], references: [id])
+  options          QuestionOption[]
+  taxonomies       QuestionTaxonomy[]
+  tags             QuestionTag[]
+  versions         QuestionVersion[]
+  mockTestItems    MockTestQuestion[]
+  bookmarks        QuestionBookmark[]
+
+  @@index([status, format, difficulty])
+  @@index([stemNormalizedHash])
+  @@index([importBatchId])
+  @@map("questions")
+}
+
+model QuestionOption {
+  id          String  @id @default(cuid())
+  questionId  String
+  label       String  // "A", "B", "C", "D"
+  text        String
+  imageUrl    String?
+  isCorrect   Boolean @default(false)
+  position    Int
+
+  question    Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, position])
+  @@map("question_options")
+}
+
+/// Allows one question to belong to one or multiple Exam/Board/Chapter mappings
+/// (e.g. shared Mechanics question mapped to both JEE Main and Class XII CBSE).
+model QuestionTaxonomy {
+  id             String  @id @default(cuid())
+  questionId     String
+  examOrBoardId  String
+  classOrGroupId String
+  subjectId      String
+  chapterId      String?
+  topicId        String?
+
+  question       Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  chapter        Chapter? @relation(fields: [chapterId], references: [id])
+  topic          Topic?   @relation(fields: [topicId], references: [id])
+
+  @@unique([questionId, examOrBoardId, classOrGroupId, subjectId, chapterId])
+  @@index([examOrBoardId, classOrGroupId, subjectId, chapterId])
+  @@map("question_taxonomies")
+}
+
+model QuestionTag {
+  questionId String
+  tag        String
+
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@id([questionId, tag])
+  @@map("question_tags")
+}
+
+model QuestionVersion {
+  id          String   @id @default(cuid())
+  questionId  String
+  version     Int
+  snapshot    Json     // Full immutable snapshot before edit/publish
+  editedById  String?
+  changeNote  String?
+  createdAt   DateTime @default(now())
+
+  question    Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, version])
+  @@map("question_versions")
+}
+
+model ImportBatch {
+  id              String            @id @default(cuid())
+  sourceName      String
+  sourceFormat    String            // "CSV", "XLSX", "JSON", "DOCX"
+  status          ImportBatchStatus @default(VALIDATING)
+  totalRows       Int               @default(0)
+  acceptedRows    Int               @default(0)
+  rejectedRows    Int               @default(0)
+  duplicateRows   Int               @default(0)
+  reportJson      Json              // Detailed row-level errors, duplicates & warnings
+  uploadedById    String
+  createdAt       DateTime          @default(now())
+  completedAt     DateTime?
+
+  uploadedBy      User              @relation(fields: [uploadedById], references: [id])
+  questions       Question[]
+
+  @@map("import_batches")
+}
+
+// ----------------------------------------------------------------------------
+// 4. Publisher-Controlled Mock Tests & Server-Authoritative Attempts
+// ----------------------------------------------------------------------------
+
+model MockTest {
+  id                  String            @id @default(cuid())
+  title               String
+  slug                String            @unique
+  description         String?
+  instructions        String?
+  bannerImageUrl      String?
+
+  // Target catalogue
+  examOrBoardId       String
+  classOrGroupId      String?
+  subjectId           String?
+  chapterIds          String[]
+  topicIds            String[]
+
+  // Timing & scoring
+  durationMinutes     Int
+  totalQuestions      Int
+  totalMarks          Float
+  defaultMarksCorrect Float             @default(4)
+  defaultMarksWrong   Float             @default(-1)
+  shuffleQuestions    Boolean           @default(false)
+  shuffleOptions      Boolean           @default(false)
+
+  // Publishing & lifecycle
+  status              TestStatus        @default(DRAFT)
+  publishImmediately  Boolean           @default(false)
+  startsAt            DateTime?
+  endsAt              DateTime?
+  attemptLimit        Int?              // Null = unlimited
+  accessTier          AccessTier        @default(FREE)
+  requiredPlanIds     String[]
+  answerReleaseRule   AnswerReleaseRule @default(IMMEDIATE_AFTER_SUBMIT)
+  answersReleasedAt   DateTime?
+  isFeatured          Boolean           @default(false)
+
+  createdById         String?
+  publishedById       String?
+  publishedAt         DateTime?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+
+  examOrBoard         ExamOrBoard       @relation(fields: [examOrBoardId], references: [id])
+  classOrGroup        ClassOrGroup?     @relation(fields: [classOrGroupId], references: [id])
+  subject             Subject?          @relation(fields: [subjectId], references: [id])
+  sections            MockTestSection[]
+  questions           MockTestQuestion[]
+  attempts            TestAttempt[]
+
+  @@index([status, examOrBoardId, startsAt, endsAt])
+  @@map("mock_tests")
+}
+
+model MockTestSection {
+  id               String  @id @default(cuid())
+  mockTestId       String
+  code             String  // "A", "B"
+  name             String
+  subjectId        String?
+  questionCount    Int
+  attemptLimit     Int?    // e.g. Attempt any 10 of 15 in JEE Section B
+  marksCorrect     Float   @default(4)
+  marksWrong       Float   @default(-1)
+  marksPartial     Float?
+  negativeEnabled  Boolean @default(true)
+  displayOrder     Int     @default(0)
+
+  mockTest         MockTest @relation(fields: [mockTestId], references: [id], onDelete: Cascade)
+  subject          Subject? @relation(fields: [subjectId], references: [id])
+
+  @@unique([mockTestId, code])
+  @@map("mock_test_sections")
+}
+
+model MockTestQuestion {
+  id           String   @id @default(cuid())
+  mockTestId   String
+  questionId   String
+  sectionCode  String   @default("A")
+  position     Int
+  marksCorrect Float?
+  marksWrong   Float?
+
+  mockTest     MockTest @relation(fields: [mockTestId], references: [id], onDelete: Cascade)
+  question     Question @relation(fields: [questionId], references: [id])
+
+  @@unique([mockTestId, questionId])
+  @@index([mockTestId, position])
+  @@map("mock_test_questions")
+}
+
+model TestAttempt {
+  id                 String        @id @default(cuid())
+  mockTestId         String
+  userId             String
+  attemptNumber      Int           @default(1)
+  status             SessionStatus @default(ACTIVE)
+  activeDeviceId     String?       // Detects concurrent login on another device
+  submissionIdempKey String?       @unique // Prevents duplicate submission on retries
+
+  // Authoritative server clock
+  startedAt          DateTime      @default(now())
+  expiresAt          DateTime
+  lastHeartbeatAt    DateTime      @default(now())
+  submittedAt        DateTime?
+
+  // Computed result summary
+  score              Float?
+  maxScore           Float?
+  correctCount       Int?
+  incorrectCount     Int?
+  unansweredCount    Int?
+  timeTakenSec       Int?
+  analyticsJson      Json?         // Subject/topic/difficulty breakdown
+
+  mockTest           MockTest      @relation(fields: [mockTestId], references: [id])
+  user               User          @relation(fields: [userId], references: [id])
+  responses          AttemptResponse[]
+
+  @@index([userId, mockTestId, status])
+  @@map("test_attempts")
+}
+
+model AttemptResponse {
+  id                String            @id @default(cuid())
+  attemptId         String
+  questionId        String
+  questionOrder     Int               // Preserves per-student randomized order
+  optionOrderJson   Json?             // Preserves per-student randomized option order
+  selectedOptionIds String[]
+  numericValue      Float?
+  status            ResponseStatus    @default(NOT_VISITED)
+  timeSpentMs       Int               @default(0)
+  visitCount        Int               @default(0)
+  result            EvaluationResult?
+  marksAwarded      Float?
+  updatedAt         DateTime          @updatedAt
+
+  attempt           TestAttempt       @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@map("attempt_responses")
+}
+
+// ----------------------------------------------------------------------------
+// 5. Student Progress & Bookmarks
+// ----------------------------------------------------------------------------
+
+model LearningProgress {
+  id             String   @id @default(cuid())
+  studentId      String
+  chapterId      String
+  attemptedCount Int      @default(0)
+  correctCount   Int      @default(0)
+  completionPct  Float    @default(0)
+  lastAccessedAt DateTime @default(now())
+
+  student        StudentProfile @relation(fields: [studentId], references: [userId], onDelete: Cascade)
+  chapter        Chapter        @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, chapterId])
+  @@map("learning_progress")
+}
+
+model QuestionBookmark {
+  userId     String
+  questionId String
+  createdAt  DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@id([userId, questionId])
+  @@map("question_bookmarks")
+}
+
+// ----------------------------------------------------------------------------
+// 6. What's New Announcements & Targeted Push Notifications
+// ----------------------------------------------------------------------------
+
+model Announcement {
+  id                String             @id @default(cuid())
+  title             String
+  shortDescription  String
+  fullMessage       String
+  bannerImageUrl    String?
+  actionLabel       String?            // e.g. "View Test", "Explore Course"
+  deepLinkRoute     String?            // e.g. "aqzs://mock-test/mt_123"
+  targetAudienceJson Json              // { allUsers, examIds, boardIds, classIds, planIds }
+  status            AnnouncementStatus @default(DRAFT)
+  publishAt         DateTime?
+  expiresAt         DateTime?
+  sendPush          Boolean            @default(false)
+  priority          Int                @default(0)
+  createdById       String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  pushCampaigns     PushCampaign[]
+
+  @@index([status, publishAt, expiresAt])
+  @@map("announcements")
+}
+
+model PushDeviceToken {
+  id         String   @id @default(cuid())
+  userId     String
+  fcmToken   String   @unique
+  platform   String   @default("ANDROID")
+  deviceName String?
+  isActive   Boolean  @default(true)
+  updatedAt  DateTime @updatedAt
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isActive])
+  @@map("push_device_tokens")
+}
+
+model NotificationPreference {
+  userId             String  @id
+  newMockTests       Boolean @default(true)
+  testReminders      Boolean @default(true)
+  newContent         Boolean @default(true)
+  announcements      Boolean @default(true)
+  subscriptionAlerts Boolean @default(true) // Critical billing/security always allowed
+
+  user               User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+model PushCampaign {
+  id               String   @id @default(cuid())
+  announcementId   String?
+  category         String   // "NEW_TEST", "REMINDER", "ANNOUNCEMENT", "SUBSCRIPTION"
+  title            String
+  body             String
+  deepLinkRoute    String?
+  targetAudience   Json
+  dedupKey         String   @unique // Prevents duplicate campaign sends
+  targetedCount    Int      @default(0)
+  sentCount        Int      @default(0)
+  failedCount      Int      @default(0)
+  createdById      String?
+  dispatchedAt     DateTime @default(now())
+
+  announcement     Announcement?      @relation(fields: [announcementId], references: [id])
+  deliveries       UserNotification[]
+
+  @@map("push_campaigns")
+}
+
+model UserNotification {
+  id             String                     @id @default(cuid())
+  userId         String
+  campaignId     String?
+  title          String
+  body           String
+  deepLinkRoute  String?
+  deliveryStatus NotificationDeliveryStatus @default(QUEUED)
+  errorDetail    String?
+  isRead         Boolean                    @default(false)
+  readAt         DateTime?
+  createdAt      DateTime                   @default(now())
+
+  user           User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaign       PushCampaign?              @relation(fields: [campaignId], references: [id])
+
+  @@unique([userId, campaignId]) // Database-level duplicate notification prevention
+  @@index([userId, isRead, createdAt])
+  @@map("user_notifications")
+}
+
+// ----------------------------------------------------------------------------
+// 7. Subscriptions & Google Play Billing Integration
+// ----------------------------------------------------------------------------
+
+model SubscriptionPlan {
+  id                  String   @id // e.g. "plan-free", "plan-neet-pro", "plan-all-access"
+  name                String
+  description         String
+  priceInr            Int      // Stored in paise or INR integer
+  currency            String   @default("INR")
+  billingPeriodDays   Int      // 0 for free, 30 monthly, 365 annual
+  googlePlayProductId String?  @unique // Play Console subscription/base plan ID
+  includedExamIds     String[]
+  includesAllTests    Boolean  @default(false)
+  trialDays           Int      @default(0)
+  promoValidFrom      DateTime?
+  promoValidUntil     DateTime?
+  isActive            Boolean  @default(true)
+  displayOrder        Int      @default(0)
+
+  subscriptions       UserSubscription[]
+
+  @@map("subscription_plans")
+}
+
+model UserSubscription {
+  id                    String             @id @default(cuid())
+  userId                String
+  planId                String
+  status                SubscriptionStatus @default(PENDING)
+  provider              String             @default("GOOGLE_PLAY")
+  googlePlayOrderId     String?
+  googlePlayPurchaseTok String?            @unique
+  autoRenewing          Boolean            @default(true)
+  startsAt              DateTime
+  expiresAt             DateTime
+  gracePeriodEndsAt     DateTime?
+  canceledAt            DateTime?
+  lastVerifiedAt        DateTime?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  user                  User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan                  SubscriptionPlan   @relation(fields: [planId], references: [id])
+  billingEvents         PlayBillingEvent[]
+
+  @@index([userId, status, expiresAt])
+  @@map("user_subscriptions")
+}
+
+model PlayBillingEvent {
+  id                 String   @id @default(cuid())
+  subscriptionId     String?
+  rtdnMessageId      String   @unique // Google Play Real-Time Developer Notification ID (idempotent)
+  notificationType   Int      // Google Play notificationType code (1=RECOVERED, 2=RENEWED, 3=CANCELED, etc.)
+  purchaseToken      String
+  rawPayload         Json
+  processedAt        DateTime @default(now())
+
+  subscription       UserSubscription? @relation(fields: [subscriptionId], references: [id])
+
+  @@map("play_billing_events")
+}
+
+// ----------------------------------------------------------------------------
+// 8. Admin RBAC Audit Log
+// ----------------------------------------------------------------------------
+
+model AdminAuditLog {
+  id           String   @id @default(cuid())
+  actorUserId  String
+  actorRole    UserRole
+  action       String   // e.g. "MOCK_TEST_PUBLISHED", "CATALOGUE_CREATED", "PLAN_UPDATED"
+  resourceType String
+  resourceId   String
+  summary      String
+  diffJson     Json?
+  ipAddress    String?
+  createdAt    DateTime @default(now())
+
+  actor        User     @relation("ActorAuditLogs", fields: [actorUserId], references: [id])
+
+  @@index([actorUserId, createdAt])
+  @@index([resourceType, resourceId])
+  @@map("admin_audit_logs")
+}

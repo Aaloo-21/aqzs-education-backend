@@ -1,0 +1,66 @@
+headersOrigin = "config"
+redirectsOrigin = "config"
+plugins = []
+functionsDirectory = "c:\\netlify\\functions"
+functionsDirectoryOrigin = "config-v1"
+
+[functions]
+
+[functions."*"]
+external_node_modules = ["mongoose", "@prisma/client", ".prisma/client"]
+included_files = ["prisma/schema.prisma", "node_modules/.prisma/**", "node_modules/@prisma/client/**"]
+node_bundler = "esbuild"
+
+[build]
+publish = "c:\\public"
+publishOrigin = "config"
+commandOrigin = "config"
+command = "node node_modules/prisma/build/index.js generate --schema=prisma/schema.prisma"
+functions = "c:\\netlify\\functions"
+
+[build.environment]
+NODE_VERSION = "20"
+
+[build.processing]
+
+[build.processing.css]
+
+[build.processing.html]
+
+[build.processing.images]
+
+[build.processing.js]
+
+[build.services]
+
+[[headers]]
+for = "/*"
+
+[headers.values]
+X-Frame-Options = "DENY"
+X-Content-Type-Options = "nosniff"
+Referrer-Policy = "strict-origin-when-cross-origin"
+
+[[redirects]]
+from = "/api/*"
+to = "/.netlify/functions/api/:splat"
+status = 200.0
+force = false
+
+[redirects.query]
+
+[redirects.conditions]
+
+[redirects.headers]
+
+[[redirects]]
+from = "/api/v1/*"
+to = "/.netlify/functions/api/v1/:splat"
+status = 200.0
+force = false
+
+[redirects.query]
+
+[redirects.conditions]
+
+[redirects.headers]

@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AQZS Education — Prepare for Entrance Exams &amp; Board Exams</title>
+  <meta name="description" content="Smart exam preparation for NEET, JEE, CBSE, State Boards, UPSC, SSC, Bank Exams and Olympiads. 38,000+ questions. Live mock tests. Instant analytics." />
+  <style>
+    :root {
+      --primary: #0d2b6e;
+      --primary-light: #1a4a9e;
+      --accent: #f59e0b;
+      --accent2: #10b981;
+      --text: #102236;
+      --muted: #3b5570;
+      --border: #a8bfd4;
+      --surface: #eaf1f8;
+      --bg: #dce7f2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; color: var(--text); background: var(--bg); }
+
+    /* ── Navbar ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(13,43,110,0.97);
+      backdrop-filter: blur(10px);
+      padding: 0 5%;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+    }
+    .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #10b981);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 900; color: white;
+    }
+    .nav-title { color: white; font-size: 18px; font-weight: 900; }
+    .nav-title span { color: #f59e0b; }
+    .nav-links { display: flex; align-items: center; gap: 20px; }
+    .nav-link { color: rgba(255,255,255,0.85); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .nav-link:hover { color: #f59e0b; }
+    .nav-cta {
+      background: #f59e0b; color: #1a1a2e;
+      border: none; border-radius: 10px;
+      padding: 9px 20px; font-size: 14px; font-weight: 800;
+      cursor: pointer; text-decoration: none;
+    }
+    .nav-cta:hover { background: #fbbf24; }
+
+    /* ── Ticker ── */
+    .ticker {
+      background: linear-gradient(90deg, #f59e0b, #f97316, #f59e0b);
+      background-size: 200% 100%;
+      animation: tickerBg 4s linear infinite;
+      padding: 7px 0; overflow: hidden; white-space: nowrap;
+    }
+    @keyframes tickerBg { 0%{background-position:0%} 100%{background-position:200%} }
+    .ticker-inner {
+      display: inline-block;
+      animation: scroll 35s linear infinite;
+      font-size: 13px; font-weight: 800; color: #1a1a2e;
+    }
+    @keyframes scroll { 0%{transform:translateX(100vw)} 100%{transform:translateX(-100%)} }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, #0d2b6e 0%, #1a1a3e 40%, #0d4f3c 100%);
+      padding: 80px 5% 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 40px; flex-wrap: wrap;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 20% 50%, rgba(245,158,11,0.15) 0%, transparent 60%),
+                  radial-gradient(circle at 80% 30%, rgba(16,185,129,0.12) 0%, transparent 50%);
+    }
+    .hero-content { position: relative; max-width: 580px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(245,158,11,0.2); border: 1px solid rgba(245,158,11,0.4);
+      color: #f59e0b; padding: 5px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; margin-bottom: 16px;
+    }
+    .hero h1 { font-size: 42px; font-weight: 900; color: white; line-height: 1.2; margin-bottom: 12px; }
+    .hero h1 span { color: #f59e0b; }
+    .hero h1 em { color: #34d399; font-style: normal; }
+    .hero-sub { font-size: 16px; color: rgba(255,255,255,0.8); line-height: 1.6; margin-bottom: 24px; }
+    .hero-sub strong { color: #f59e0b; }
+    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 32px; }
+    .btn-hero-primary {
+      background: #f59e0b; color: #1a1a2e;
+      border: none; border-radius: 12px;
+      padding: 14px 28px; font-size: 15px; font-weight: 900;
+      cursor: pointer; text-decoration: none;
+      box-shadow: 0 8px 24px rgba(245,158,11,0.4);
+      transition: transform 0.2s;
+    }
+    .btn-hero-primary:hover { transform: translateY(-2px); }
+    .btn-hero-secondary {
+      background: rgba(255,255,255,0.1); color: white;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 12px; padding: 14px 28px;
+      font-size: 15px; font-weight: 800; cursor: pointer;
+      text-decoration: none; transition: background 0.2s;
+    }
+    .btn-hero-secondary:hover { background: rgba(255,255,255,0.2); }
+    .hero-stats { display: flex; gap: 28px; flex-wrap: wrap; }
+    .stat-item { text-align: center; }
+    .stat-num { font-size: 24px; font-weight: 900; color: #f59e0b; }
+    .stat-lbl { font-size: 11px; color: rgba(255,255,255,0.7); font-weight: 600; }
+    .hero-visual { position: relative; flex-shrink: 0; }
+    .hero-phone-mockup {
+      width: 200px; height: 360px;
+      background: linear-gradient(135deg, #1a4a9e, #0d2b6e);
+      border-radius: 32px; border: 3px solid rgba(255,255,255,0.2);
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 10px;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+      padding: 20px;
+    }
+    .mockup-icon { font-size: 48px; }
+    .mockup-text { color: white; font-size: 13px; font-weight: 700; text-align: center; }
+    .mockup-badge { background: #f59e0b; color: #1a1a2e; padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 900; }
+
+    /* ── Section ── */
+    section { padding: 60px 5%; }
+    .section-head { text-align: center; margin-bottom: 40px; }
+    .section-label { font-size: 12px; font-weight: 800; color: var(--primary); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+    .section-title { font-size: 32px; font-weight: 900; color: var(--text); }
+    .section-title span { color: #f59e0b; }
+    .section-sub { font-size: 15px; color: var(--muted); margin-top: 8px; }
+
+    /* ── Category banner cards ── */
+    .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 900px; margin: 0 auto 40px; }
+    .cat-card {
+      border-radius: 20px; padding: 28px; display: flex; align-items: center;
+      justify-content: space-between; cursor: pointer; text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      overflow: hidden; position: relative;
+    }
+    .cat-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+    .cat-card-blue { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+    .cat-card-orange { background: linear-gradient(135deg, #fef3c7, #fed7aa); }
+    .cat-card-green { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+    .cat-card-purple { background: linear-gradient(135deg, #ede9fe, #ddd6fe); }
+    .cat-title { font-size: 20px; font-weight: 900; }
+    .cat-blue .cat-title { color: #1e40af; }
+    .cat-orange .cat-title { color: #c2410c; }
+    .cat-green .cat-title { color: #065f46; }
+    .cat-purple .cat-title { color: #5b21b6; }
+    .cat-sub { font-size: 13px; margin-top: 4px; color: #4b5563; }
+    .cat-emoji { font-size: 52px; opacity: 0.85; }
+
+    /* ── Exam grid (3 columns like EduRev) ── */
+    .exam-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 1000px; margin: 0 auto; }
+    .exam-card {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px;
+      display: flex; align-items: center; gap: 12px;
+      cursor: pointer; text-decoration: none;
+      transition: box-shadow 0.2s, border-color 0.2s;
+      position: relative;
+    }
+    .exam-card:hover { box-shadow: 0 8px 24px rgba(13,43,110,0.12); border-color: var(--primary); }
+    .exam-card.coming-soon { opacity: 0.6; cursor: default; }
+    .exam-card.coming-soon:hover { box-shadow: none; border-color: var(--border); }
+    .exam-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+    .exam-name { font-size: 14px; font-weight: 700; color: var(--text); flex: 1; }
+    .exam-arrow { color: var(--muted); font-size: 16px; }
+    .coming-badge {
+      position: absolute; top: 8px; right: 8px;
+      background: #fef3c7; color: #92400e;
+      font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    }
+
+    /* ── Subject cards (board exams) ── */
+    .subject-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
+    .subject-card {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px 20px;
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer; text-decoration: none;
+      transition: box-shadow 0.2s; min-width: 160px;
+    }
+    .subject-card:hover { box-shadow: 0 8px 20px rgba(13,43,110,0.12); border-color: var(--primary); }
+
+    /* ── Feature cards ── */
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+    .feature-card {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px;
+      box-shadow: 0 4px 12px rgba(13,43,110,0.06);
+    }
+    .feature-icon { font-size: 36px; margin-bottom: 12px; }
+    .feature-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .feature-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* ── Mock test showcase ── */
+    .mock-showcase {
+      background: linear-gradient(135deg, #0d2b6e, #1a1a3e);
+      border-radius: 24px; padding: 40px;
+      display: flex; align-items: center; gap: 40px;
+      flex-wrap: wrap;
+    }
+    .mock-left { flex: 1; min-width: 260px; }
+    .mock-title { font-size: 28px; font-weight: 900; color: white; margin-bottom: 10px; }
+    .mock-title span { color: #f59e0b; }
+    .mock-desc { font-size: 14px; color: rgba(255,255,255,0.8); line-height: 1.6; margin-bottom: 20px; }
+    .mock-features { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+    .mock-feat { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.9); font-size: 13px; font-weight: 600; }
+    .mock-feat-icon { width: 20px; height: 20px; border-radius: 50%; background: #10b981; display: flex; align-items: center; justify-content: center; font-size: 10px; color: white; flex-shrink: 0; }
+    .mock-right { flex: 1; min-width: 240px; }
+    .plan-preview {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 16px; padding: 20px;
+    }
+    .plan-preview-title { color: #f59e0b; font-size: 13px; font-weight: 800; margin-bottom: 12px; }
+    .plan-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .plan-row:last-child { border-bottom: none; }
+    .plan-row-name { color: white; font-size: 13px; font-weight: 700; }
+    .plan-row-price { text-align: right; }
+    .plan-row-orig { color: rgba(255,255,255,0.4); font-size: 11px; text-decoration: line-through; }
+    .plan-row-final { color: #f59e0b; font-size: 15px; font-weight: 900; }
+
+    /* ── Testimonials ── */
+    .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .testimonial-card {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px;
+      box-shadow: 0 4px 12px rgba(13,43,110,0.06);
+    }
+    .test-stars { color: #f59e0b; font-size: 16px; margin-bottom: 10px; }
+    .test-text { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; font-style: italic; }
+    .test-author { display: flex; align-items: center; gap: 10px; }
+    .test-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+    .test-name { font-size: 13px; font-weight: 800; }
+    .test-exam { font-size: 11px; color: var(--muted); }
+
+    /* ── CTA section ── */
+    .cta-section {
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      padding: 60px 5%; text-align: center;
+    }
+    .cta-title { font-size: 36px; font-weight: 900; color: #1a1a2e; margin-bottom: 10px; }
+    .cta-sub { font-size: 16px; color: rgba(26,26,46,0.75); margin-bottom: 28px; }
+    .cta-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-cta-dark { background: #1a1a2e; color: white; border: none; border-radius: 12px; padding: 14px 32px; font-size: 15px; font-weight: 900; cursor: pointer; text-decoration: none; }
+    .btn-cta-outline { background: transparent; color: #1a1a2e; border: 2px solid #1a1a2e; border-radius: 12px; padding: 14px 32px; font-size: 15px; font-weight: 800; cursor: pointer; text-decoration: none; }
+
+    /* ── Footer ── */
+    footer {
+      background: #0d2b6e; color: rgba(255,255,255,0.7);
+      padding: 48px 5% 24px;
+    }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+    .footer-brand { }
+    .footer-logo { font-size: 20px; font-weight: 900; color: white; margin-bottom: 10px; }
+    .footer-logo span { color: #f59e0b; }
+    .footer-desc { font-size: 13px; line-height: 1.6; margin-bottom: 16px; }
+    .footer-heading { color: white; font-size: 13px; font-weight: 800; margin-bottom: 12px; }
+    .footer-link { display: block; color: rgba(255,255,255,0.65); font-size: 13px; text-decoration: none; margin-bottom: 8px; }
+    .footer-link:hover { color: #f59e0b; }
+    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .footer-copy { font-size: 12px; }
+    .footer-links-row { display: flex; gap: 20px; }
+    .footer-app-btn {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      color: white; padding: 8px 16px; border-radius: 10px;
+      font-size: 12px; font-weight: 700; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .hero { padding: 50px 5% 40px; }
+      .hero h1 { font-size: 28px; }
+      .hero-phone-mockup { display: none; }
+      .category-grid { grid-template-columns: 1fr; }
+      .exam-grid { grid-template-columns: 1fr 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      nav .nav-links { display: none; }
+      .mock-showcase { padding: 24px; }
+    }
+    @media (max-width: 480px) {
+      .exam-grid { grid-template-columns: 1fr; }
+      .hero-stats { gap: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav>
+  <a href="/" class="nav-brand">
+    <div class="nav-logo">AQ</div>
+    <span class="nav-title">AQZS <span>Education</span></span>
+  </a>
+  <div class="nav-links">
+    <a href="#exams" class="nav-link">Explore Exams</a>
+    <a href="#boards" class="nav-link">Board Exams</a>
+    <a href="#mock" class="nav-link">Mock Tests</a>
+    <a href="#plans" class="nav-link">Plans</a>
+    <a href="/publisher.html" class="nav-link">Publisher</a>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <a href="/student.html" class="nav-link" style="display:none;" id="loginBtn">Login</a>
+    <a href="/student.html" class="nav-cta">Get Started Free →</a>
+  </div>
+</nav>
+
+<!-- ── Ticker ── -->
+<div class="ticker">
+  <span class="ticker-inner">
+    🚀 LAUNCH OFFER — FLAT 60% OFF on all plans! Use code AQZS60 &nbsp;&nbsp;·&nbsp;&nbsp;
+    🩺 NEET 2027 Mock Test Series now live — 38 Full Tests &nbsp;&nbsp;·&nbsp;&nbsp;
+    ⚙️ JEE Main 2027 preparation course launched &nbsp;&nbsp;·&nbsp;&nbsp;
+    📚 38,000+ questions across NEET, JEE, CBSE, State Boards &nbsp;&nbsp;·&nbsp;&nbsp;
+    🏆 Olympiad prep: IMO · IPhO · IChO · SOF · CREST &nbsp;&nbsp;·&nbsp;&nbsp;
+    🎯 UPSC, SSC, Bank Exams, CLAT — All in one app &nbsp;&nbsp;·&nbsp;&nbsp;
+    ⏰ Offer ending soon — Join now &amp; save up to ₹2,000 &nbsp;&nbsp;·&nbsp;&nbsp;
+  </span>
+</div>
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">🎓 India's Smartest Exam Prep Platform</div>
+    <h1>
+      Prepare for<br/>
+      <span>Entrance Exams</span> &amp;<br/>
+      <em>Board Exams</em> with AQZS
+    </h1>
+    <p class="hero-sub">
+      Learn to cover <strong>all entrances</strong> — NEET, JEE, UPSC, SSC, Bank Exams, CLAT, Olympiads &amp; every State Board. <strong>38,000+ questions</strong>, live mock tests, chapter-wise practice &amp; instant analytics.
+    </p>
+    <div class="hero-btns">
+      <a href="/student.html" class="btn-hero-primary">🚀 Start Learning for Free</a>
+      <a href="#plans" class="btn-hero-secondary">View Subscription Plans</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">38K+</div>
+        <div class="stat-lbl">Questions</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">12+</div>
+        <div class="stat-lbl">Exam Categories</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">28</div>
+        <div class="stat-lbl">State Boards</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">Free</div>
+        <div class="stat-lbl">to Start</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-phone-mockup">
+      <div class="mockup-icon">📱</div>
+      <div class="mockup-text">AQZS Education<br/>Android App</div>
+      <div class="mockup-badge">Coming on Play Store</div>
+      <div style="margin-top:12px;display:flex;flex-direction:column;gap:6px;width:100%;">
+        <div style="background:rgba(255,255,255,0.15);border-radius:8px;padding:8px 10px;color:white;font-size:11px;font-weight:700;">🩺 NEET · 15,144 Qs</div>
+        <div style="background:rgba(255,255,255,0.15);border-radius:8px;padding:8px 10px;color:white;font-size:11px;font-weight:700;">⚙️ JEE · 15,000 Qs</div>
+        <div style="background:rgba(255,255,255,0.15);border-radius:8px;padding:8px 10px;color:white;font-size:11px;font-weight:700;">📚 CBSE X &amp; XII · 6,611 Qs</div>
+        <div style="background:rgba(245,158,11,0.3);border-radius:8px;padding:8px 10px;color:#fcd34d;font-size:11px;font-weight:700;">🎯 + UPSC, SSC, Bank, Olympiad</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Category Banners ── -->
+<section style="background:var(--surface);color:var(--text);">
+  <div class="section-head">
+    <div class="section-label">Explore by Category</div>
+    <div class="section-title">What do you want to <span>Prepare for?</span></div>
+  </div>
+  <div class="category-grid">
+    <a href="/student.html#boards" class="cat-card cat-card-blue cat-blue" onclick="localStorage.setItem('tab','boards')">
+      <div>
+        <div class="cat-title">🏫 School Boards</div>
+        <div class="cat-sub">Class X to Class XII · CBSE · IGCSE · IB · State Boards</div>
+        <div style="margin-top:12px;font-size:12px;color:#1e40af;font-weight:700;">Mathematics · Science · Physics · Chemistry · Biology →</div>
+      </div>
+      <div class="cat-emoji">👨‍🎓</div>
+    </a>
+    <a href="/student.html#entrance" class="cat-card cat-card-orange cat-orange">
+      <div>
+        <div class="cat-title">🎯 Entrance Exams</div>
+        <div class="cat-sub">NEET · JEE · CUET · CLAT · and more</div>
+        <div style="margin-top:12px;font-size:12px;color:#c2410c;font-weight:700;">Medical · Engineering · Law · University Entrance →</div>
+      </div>
+      <div class="cat-emoji">🏆</div>
+    </a>
+    <a href="/student.html#govt" class="cat-card cat-card-green cat-green">
+      <div>
+        <div class="cat-title">🏛️ Government Exams</div>
+        <div class="cat-sub">UPSC · SSC · Bank Exams · TNPSC · Railways</div>
+        <div style="margin-top:12px;font-size:12px;color:#065f46;font-weight:700;">IAS · IPS · PO · Clerk · Group Exams →</div>
+      </div>
+      <div class="cat-emoji">🇮🇳</div>
+    </a>
+    <a href="/student.html#olympiad" class="cat-card cat-card-purple cat-purple">
+      <div>
+        <div class="cat-title">🏆 Olympiad Exams</div>
+        <div class="cat-sub">IMO · IPhO · IChO · SOF · SilverZone · CREST</div>
+        <div style="margin-top:12px;font-size:12px;color:#5b21b6;font-weight:700;">International &amp; National Olympiads →</div>
+      </div>
+      <div class="cat-emoji">⭐</div>
+    </a>
+  </div>
+</section>
+
+<!-- ── Popular Entrance Exams ── -->
+<section id="exams" style="background:var(--bg);">
+  <div class="section-head">
+    <div class="section-label">Entrance &amp; Competitive Exams</div>
+    <div class="section-title">Popular <span>Entrance Exams</span></div>
+    <div class="section-sub">Click any exam to start preparing — courses with questions, mock tests &amp; study material</div>
+  </div>
+
+  <div style="max-width:1000px;margin:0 auto;">
+    <h3 style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:14px;padding-left:4px;">🔥 Top Entrance Exams</h3>
+    <div class="exam-grid" style="margin-bottom:32px;">
+      <a href="/student.html" class="exam-card">
+        <div class="exam-icon" style="background:#dbeafe;">🩺</div>
+        <span class="exam-name">NEET UG</span>
+        <span class="exam-arrow">›</span>
+      </a>
+      <a href="/student.html" class="exam-card">
+        <div class="exam-icon" style="background:#d1fae5;">⚙️</div>
+        <span class="exam-name">JEE Main &amp; Advanced</span>
+        <span class="exam-arrow">›</span>
+      </a>
+      <a href="/student.html" class="exam-card">
+        <div class="exam-icon" style="background:#ede9fe;">🎓</div>
+        <span class="exam-name">CUET UG</span>
+        <span class="exam-arrow">›</span>
+      </a>
+      <a href="/student.html" class="exam-card">
+        <div class="exam-icon" style="background:#fef3c7;">⚖️</div>
+        <span class="exam-name">CLAT</span>
+        <span class="exam-arrow">›</span>
+      </a>
+      <a href="/student.html" class="exam-card coming-soon">
+        <div class="exam-icon" style="background:#f3f4f6;">🏗️</div>
+        <span class="exam-name">GATE</span>
+        <span class="exam-arrow">›</span>
+        <span class="coming-badge">Publishing Soon</span>
+      </a>
+      <a href="/student.html" class="exam-card coming-soon">
+        <div class="exam-icon" style="background:#f3f4f6;">🐱</div>
+        <span class="exam-name">CAT</span>
+        <span class="exam-arrow">›</span>
+        <span class="coming-badge">Publishing Soon</span>
+      </a>
+    </div>
+
+    <h3 style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:14px;padding-left:4px;">🏛️ Government &amp; Public Service</h3>
+    <div class="exam-grid" style="margin-bottom:32px;">
+      <a href="/student.html" class="exam-card">
+        <div class="exam-icon" style="background:#fee2e2;">🇮🇳</div>
+        <span class="exam-name">UPSC CSE (IAS)</span>
+        <span class="exam-arrow">›</span>
+      </a>
+      <a href="/student.html" class="exam-card">
+        <div class="exam-icon" style="background:#e0f2fe;">📋</div>
+        <span class="exam-name">SSC CGL / CHSL</span>
+        <span class="exam-arrow">›</span>
+      </a>
+      <a href="/student.html" class="exam-card">
+        <div class="exam-icon" style="background:#fef9c3;">🏦</div>
+        <span class="exam-name">Bank Exams (IBPS/SBI)</span>
+        <span class="exam-arrow">›</span>
+      </a>
+      <a href="/student.html" class="exam-card">
+        <div class="exam-icon" style="background:#ede9fe;">🏛️</div>
+        <span class="exam-name">TNPSC Groups I–IV</span>
+        <span class="exam-arrow">›</span>
+      </a>
+      <a href="/student.html" class="exam-card coming-soon">
+        <div class="exam-icon" style="background:#f3f4f6;">🚂</div>
+        <span class="exam-name">Railways (RRB)</span>
+        <span class="exam-arrow">›</span>
+        <span class="coming-badge">Publishing Soon</span>
+      </a>
+      <a href="/student.html" class="exam-card coming-soon">
+        <div class="exam-icon" style="background:#f3f4f6;">👮</div>
+        <span class="exam-name">Police Exams</span>
+        <span class="exam-arrow">›</span>
+        <span class="coming-badge">Publishing Soon</span>
+      </a>
+    </div>
+
+    <h3 style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:14px;padding-left:4px;">🏆 Olympiad Exams</h3>
+    <div class="exam-grid" style="margin-bottom:16px;">
+      <a href="/student.html" class="exam-card">
+        <div class="exam-icon" style="background:#fef3c7;">🔢</div>
+        <span class="exam-name">IMO — Maths Olympiad</span>
+        <span class="exam-arrow">›</span>
+      </a>
+      <a href="/student.html" class="exam-card">
+        <div class="exam-icon" style="background:#dbeafe;">⚡</div>
+        <span class="exam-name">IPhO — Physics Olympiad</span>
+        <span class="exam-arrow">›</span>
+      </a>
+      <a href="/student.html" class="exam-card">
+        <div class="exam-icon" style="background:#d1fae5;">🧪</div>
+        <span class="exam-name">IChO — Chemistry Olympiad</span>
+        <span class="exam-arrow">›</span>
+      </a>
+      <a href="/student.html" class="exam-card">
+        <div class="exam-icon" style="background:#ede9fe;">🧬</div>
+        <span class="exam-name">IBO — Biology Olympiad</span>
+        <span class="exam-arrow">›</span>
+      </a>
+      <a href="/student.html" class="exam-card">
+        <div class="exam-icon" style="background:#fce7f3;">💻</div>
+        <span class="exam-name">IOI — Informatics Olympiad</span>
+        <span class="exam-arrow">›</span>
+      </a>
+      <a href="/student.html" class="exam-card">
+        <div class="exam-icon" style="background:#fef3c7;">🔭</div>
+        <span class="exam-name">IOAA — Astronomy Olympiad</span>
+        <span class="exam-arrow">›</span>
+      </a>
+      <a href="/student.html" class="exam-card">
+        <div class="exam-icon" style="background:#d1fae5;">📐</div>
+        <span class="exam-name">SOF IMO</span>
+        <span class="exam-arrow">›</span>
+      </a>
+      <a href="/student.html" class="exam-card">
+        <div class="exam-icon" style="background:#dbeafe;">🔬</div>
+        <span class="exam-name">SOF NSO</span>
+        <span class="exam-arrow">›</span>
+      </a>
+      <a href="/student.html" class="exam-card">
+        <div class="exam-icon" style="background:#fce7f3;">🖥️</div>
+        <span class="exam-name">SOF NCO</span>
+        <span class="exam-arrow">›</span>
+      </a>
+      <a href="/student.html" class="exam-card coming-soon">
+        <div class="exam-icon" style="background:#f3f4f6;">🥈</div>
+        <span class="exam-name">SilverZone Olympiads</span>
+        <span class="exam-arrow">›</span>
+        <span class="coming-badge">Publishing Soon</span>
+      </a>
+      <a href="/student.html" class="exam-card coming-soon">
+        <div class="exam-icon" style="background:#f3f4f6;">🎖️</div>
+        <span class="exam-name">Unified Council Olympiads</span>
+        <span class="exam-arrow">›</span>
+        <span class="coming-badge">Publishing Soon</span>
+      </a>
+      <a href="/student.html" class="exam-card coming-soon">
+        <div class="exam-icon" style="background:#f3f4f6;">🌟</div>
+        <span class="exam-name">CREST Olympiads</span>
+        <span class="exam-arrow">›</span>
+        <span class="coming-badge">Publishing Soon</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Board Exams ── -->
+<section id="boards" style="background:var(--surface);color:var(--text);">
+  <div class="section-head">
+    <div class="section-label">School Board Exams</div>
+    <div class="section-title">Class X &amp; XII — <span>All Boards</span></div>
+    <div class="section-sub">Chapter-wise questions with 1 Mark · 2 Mark · 3 Mark · 5 Mark &amp; MCQ pattern for every board</div>
+  </div>
+
+  <div style="max-width:900px;margin:0 auto;">
+    <!-- CBSE -->
+    <div style="margin-bottom:28px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <div style="width:36px;height:36px;border-radius:10px;background:#dbeafe;display:flex;align-items:center;justify-content:center;font-size:18px;">🏫</div>
+        <div>
+          <div style="font-size:16px;font-weight:900;">CBSE — Central Board of Secondary Education</div>
+          <div style="font-size:12px;color:var(--muted);">Class X: Mathematics + Science &nbsp;|&nbsp; Class XII: Physics, Chemistry, Mathematics, Biology</div>
+        </div>
+      </div>
+      <div class="subject-row">
+        <a href="/student.html" class="subject-card"><span style="font-size:20px;">📐</span><div><div style="font-size:13px;font-weight:800;">Mathematics</div><div style="font-size:11px;color:var(--muted);">Class X · 2,803 Qs</div></div></a>
+        <a href="/student.html" class="subject-card"><span style="font-size:20px;">🔬</span><div><div style="font-size:13px;font-weight:800;">Science</div><div style="font-size:11px;color:var(--muted);">Class X · 450 Qs</div></div></a>
+        <a href="/student.html" class="subject-card"><span style="font-size:20px;">⚡</span><div><div style="font-size:13px;font-weight:800;">Physics</div><div style="font-size:11px;color:var(--muted);">Class XII · 1,176 Qs</div></div></a>
+        <a href="/student.html" class="subject-card"><span style="font-size:20px;">🧪</span><div><div style="font-size:13px;font-weight:800;">Chemistry</div><div style="font-size:11px;color:var(--muted);">Class XII · 112 Qs</div></div></a>
+        <a href="/student.html" class="subject-card"><span style="font-size:20px;">📊</span><div><div style="font-size:13px;font-weight:800;">Mathematics</div><div style="font-size:11px;color:var(--muted);">Class XII · 1,683 Qs</div></div></a>
+        <a href="/student.html" class="subject-card"><span style="font-size:20px;">🧬</span><div><div style="font-size:13px;font-weight:800;">Biology</div><div style="font-size:11px;color:var(--muted);">Class XII · 387 Qs</div></div></a>
+      </div>
+    </div>
+
+    <!-- IGCSE, IB, State Board -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
+      <a href="/student.html" style="background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:18px;text-decoration:none;display:block;">
+        <div style="font-size:15px;font-weight:900;color:var(--text);margin-bottom:4px;">🌍 IGCSE — Cambridge International</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Physics (0625) · Chemistry (0620) · Mathematics (0580)</div>
+        <span style="background:var(--primary);color:white;font-size:11px;font-weight:800;padding:4px 12px;border-radius:999px;">Explore Courses →</span>
+      </a>
+      <a href="/student.html" style="background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:18px;text-decoration:none;display:block;">
+        <div style="font-size:15px;font-weight:900;color:var(--text);margin-bottom:4px;">🌐 IB — International Baccalaureate</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">MYP Year 5 · IB Diploma Programme (SL / HL)</div>
+        <span style="background:var(--primary);color:white;font-size:11px;font-weight:800;padding:4px 12px;border-radius:999px;">Explore Courses →</span>
+      </a>
+      <a href="/student.html" style="background:linear-gradient(135deg,#fef3c7,#fed7aa);border:1px solid #fcd34d;border-radius:16px;padding:18px;text-decoration:none;display:block;">
+        <div style="font-size:15px;font-weight:900;color:#92400e;margin-bottom:4px;">🗺️ State Board — All 28 States</div>
+        <div style="font-size:12px;color:#78350f;margin-bottom:10px;">Tamil Nadu · Maharashtra · Karnataka · Kerala · UP · and all states</div>
+        <span style="background:#92400e;color:white;font-size:11px;font-weight:800;padding:4px 12px;border-radius:999px;">Select Your State →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Mock Test Showcase ── -->
+<section id="mock" style="background:var(--bg);">
+  <div class="section-head">
+    <div class="section-label">Mock Tests &amp; Practice</div>
+    <div class="section-title">Full-Length <span>Mock Tests</span> with Instant Analytics</div>
+  </div>
+  <div class="mock-showcase" style="max-width:1000px;margin:0 auto;">
+    <div class="mock-left">
+      <div class="mock-title">Publisher-Updated Tests.<br/><span>No App Re-upload Needed.</span></div>
+      <div class="mock-desc">Publishers can replace any mock test for any exam category instantly — the app fetches tests live. Students always see the latest content.</div>
+      <div class="mock-features">
+        <div class="mock-feat"><div class="mock-feat-icon">✓</div>Timed tests with server-authoritative scoring</div>
+        <div class="mock-feat"><div class="mock-feat-icon">✓</div>Question palette — Answered · Marked · Skipped</div>
+        <div class="mock-feat"><div class="mock-feat-icon">✓</div>Subject-wise accuracy breakdown after submit</div>
+        <div class="mock-feat"><div class="mock-feat-icon">✓</div>Idempotent submission — no double scoring</div>
+        <div class="mock-feat"><div class="mock-feat-icon">✓</div>Answer release rules — Immediate / After window / Manual</div>
+        <div class="mock-feat"><div class="mock-feat-icon">✓</div>Offline response buffering — works on poor network</div>
+      </div>
+      <a href="/student.html" class="btn-hero-primary" style="display:inline-block;">Try a Mock Test Free →</a>
+    </div>
+    <div class="mock-right">
+      <div class="plan-preview">
+        <div class="plan-preview-title">📊 Available Mock Tests</div>
+        <div class="plan-row"><span class="plan-row-name">🩺 NEET 2027 Full Mock</span><div class="plan-row-price"><div class="plan-row-orig">₹1,999</div><div class="plan-row-final">₹999</div></div></div>
+        <div class="plan-row"><span class="plan-row-name">⚙️ JEE Main Sprint</span><div class="plan-row-price"><div class="plan-row-orig">₹1,799</div><div class="plan-row-final">₹899</div></div></div>
+        <div class="plan-row"><span class="plan-row-name">📚 CBSE Class XII Boards</span><div class="plan-row-price"><div class="plan-row-orig">₹999</div><div class="plan-row-final">₹499</div></div></div>
+        <div class="plan-row"><span class="plan-row-name">🏛️ TNPSC Group IV</span><div class="plan-row-price"><div class="plan-row-orig">₹1,499</div><div class="plan-row-final">₹749</div></div></div>
+        <div class="plan-row" style="border:none;"><span class="plan-row-name">🇮🇳 UPSC Prelims 2027</span><div class="plan-row-price"><div class="plan-row-orig">₹2,499</div><div class="plan-row-final">₹1,249</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ── -->
+<section style="background:var(--surface);color:var(--text);">
+  <div class="section-head">
+    <div class="section-label">Why AQZS Education</div>
+    <div class="section-title">Everything you need to <span>Score Higher</span></div>
+  </div>
+  <div class="features-grid" style="max-width:1000px;margin:0 auto;">
+    <div class="feature-card">
+      <div class="feature-icon">📚</div>
+      <div class="feature-title">38,000+ Questions</div>
+      <div class="feature-desc">NEET (15,144) · JEE (15,000) · CBSE Class X (3,253) · Class XII (3,358). Real exam pattern, verified by subject experts.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📝</div>
+      <div class="feature-title">Chapter-wise Practice</div>
+      <div class="feature-desc">Select Board → Subject → Chapter → Mark type (1/2/3/5 Mark or MCQ). Each board has its own mark pattern. CBSE, IGCSE, IB, State Boards all supported.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <div class="feature-title">Live Publisher Updates</div>
+      <div class="feature-desc">New mock tests, announcements and catalogue changes go live instantly — zero app update required. Publisher portal on web, student sees it immediately.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <div class="feature-title">Instant Analytics</div>
+      <div class="feature-desc">Score, correct/incorrect/unanswered counts, time taken, subject-wise accuracy — all computed server-side the moment you submit.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔔</div>
+      <div class="feature-title">Targeted Push Notifications</div>
+      <div class="feature-desc">Firebase FCM push notifications sent only to students of selected exam tracks. NEET update goes to NEET students, not JEE students.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <div class="feature-title">Privacy First</div>
+      <div class="feature-desc">Minimal data collection. No personal results shared publicly. Full account deletion available from the app. GDPR-ready design.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Subscription Plans ── -->
+<section id="plans" style="background:var(--bg);">
+  <div class="section-head">
+    <div class="section-label">Subscription Plans</div>
+    <div class="section-title">Simple, <span>Transparent Pricing</span></div>
+    <div class="section-sub">All plans managed securely through Google Play. Cancel anytime.</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;max-width:900px;margin:0 auto;">
+
+    <div style="background: var(--surface); color: var(--text); border:2px solid var(--border);border-radius:20px;padding:24px;text-align:center;">
+      <div style="font-size:20px;margin-bottom:8px;">🆓</div>
+      <div style="font-size:18px;font-weight:900;margin-bottom:4px;">Free Starter</div>
+      <div style="font-size:28px;font-weight:900;color:var(--primary);margin:12px 0;">₹0</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:16px;">Forever free</div>
+      <ul style="list-style:none;text-align:left;font-size:13px;color:var(--muted);margin-bottom:20px;display:flex;flex-direction:column;gap:7px;">
+        <li>✅ Sample mock tests</li>
+        <li>✅ Daily practice questions</li>
+        <li>✅ What's New updates</li>
+        <li>❌ Full question banks</li>
+      </ul>
+      <a href="/student.html" style="display:block;background:var(--bg);border:2px solid var(--border);color:var(--text);border-radius:12px;padding:12px;font-size:14px;font-weight:800;text-decoration:none;">Get Started →</a>
+    </div>
+
+    <div style="background:linear-gradient(135deg,#0d2b6e,#1a1a3e);border:2px solid #f59e0b;border-radius:20px;padding:24px;text-align:center;position:relative;">
+      <div style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#f59e0b;color:#1a1a2e;font-size:11px;font-weight:900;padding:4px 14px;border-radius:999px;">MOST POPULAR</div>
+      <div style="font-size:20px;margin-bottom:8px;">🩺</div>
+      <div style="font-size:18px;font-weight:900;color:white;margin-bottom:4px;">NEET UG Pro</div>
+      <div style="font-size:28px;font-weight:900;color:#f59e0b;margin:12px 0;">₹499<span style="font-size:14px;color:rgba(255,255,255,0.6)">/mo</span></div>
+      <div style="font-size:11px;color:rgba(255,255,255,0.5);margin-bottom:16px;text-decoration:line-through;">₹1,999/mo</div>
+      <ul style="list-style:none;text-align:left;font-size:13px;color:rgba(255,255,255,0.8);margin-bottom:20px;display:flex;flex-direction:column;gap:7px;">
+        <li>✅ NEET full question bank (15,144 Qs)</li>
+        <li>✅ All NEET mock tests</li>
+        <li>✅ Physics, Chemistry, Biology</li>
+        <li>✅ Chapter-wise + topic-wise</li>
+      </ul>
+      <a href="/student.html" style="display:block;background:#f59e0b;color:#1a1a2e;border-radius:12px;padding:12px;font-size:14px;font-weight:900;text-decoration:none;">Subscribe via Play →</a>
+    </div>
+
+    <div style="background: var(--surface); color: var(--text); border:2px solid var(--border);border-radius:20px;padding:24px;text-align:center;">
+      <div style="font-size:20px;margin-bottom:8px;">📚</div>
+      <div style="font-size:18px;font-weight:900;margin-bottom:4px;">School Boards Plus</div>
+      <div style="font-size:28px;font-weight:900;color:var(--primary);margin:12px 0;">₹349<span style="font-size:14px;color:var(--muted)">/mo</span></div>
+      <div style="font-size:11px;color:var(--muted);text-decoration:line-through;margin-bottom:16px;">₹999/mo</div>
+      <ul style="list-style:none;text-align:left;font-size:13px;color:var(--muted);margin-bottom:20px;display:flex;flex-direction:column;gap:7px;">
+        <li>✅ CBSE X &amp; XII all subjects</li>
+        <li>✅ IGCSE, IB, State Boards</li>
+        <li>✅ Chapter-wise mark patterns</li>
+        <li>✅ 6,611 questions</li>
+      </ul>
+      <a href="/student.html" style="display:block;background:var(--primary);color:white;border-radius:12px;padding:12px;font-size:14px;font-weight:800;text-decoration:none;">Subscribe via Play →</a>
+    </div>
+
+    <div style="background: var(--surface); color: var(--text); border:2px solid var(--border);border-radius:20px;padding:24px;text-align:center;">
+      <div style="font-size:20px;margin-bottom:8px;">🌟</div>
+      <div style="font-size:18px;font-weight:900;margin-bottom:4px;">All-Access Pass</div>
+      <div style="font-size:28px;font-weight:900;color:var(--primary);margin:12px 0;">₹2,999<span style="font-size:14px;color:var(--muted)">/yr</span></div>
+      <div style="font-size:11px;color:var(--muted);text-decoration:line-through;margin-bottom:16px;">₹9,999/yr</div>
+      <ul style="list-style:none;text-align:left;font-size:13px;color:var(--muted);margin-bottom:20px;display:flex;flex-direction:column;gap:7px;">
+        <li>✅ Every exam &amp; subject</li>
+        <li>✅ NEET + JEE + Boards + UPSC</li>
+        <li>✅ All mock tests unlimited</li>
+        <li>✅ 38,000+ questions</li>
+      </ul>
+      <a href="/student.html" style="display:block;background:var(--primary);color:white;border-radius:12px;padding:12px;font-size:14px;font-weight:800;text-decoration:none;">Subscribe via Play →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Testimonials ── -->
+<section style="background:var(--surface);color:var(--text);">
+  <div class="section-head">
+    <div class="section-label">Student Reviews</div>
+    <div class="section-title">What Students <span>Say</span></div>
+  </div>
+  <div class="testimonials-grid" style="max-width:1000px;margin:0 auto;">
+    <div class="testimonial-card">
+      <div class="test-stars">★★★★★</div>
+      <div class="test-text">"The chapter-wise practice with mark selection is exactly what I needed for CBSE boards. 5 mark questions with SHOW ANSWER CANVAS is brilliant."</div>
+      <div class="test-author">
+        <div class="test-avatar" style="background:#dbeafe;">👩</div>
+        <div><div class="test-name">Priya R.</div><div class="test-exam">Class XII · CBSE</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="test-stars">★★★★★</div>
+      <div class="test-text">"15,000+ JEE questions with MCQ + numerical format. The mock test with question palette and auto-submit is exactly like the real NTA exam interface."</div>
+      <div class="test-author">
+        <div class="test-avatar" style="background:#d1fae5;">👨</div>
+        <div><div class="test-name">Arjun K.</div><div class="test-exam">JEE Main 2027</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card">
+      <div class="test-stars">★★★★★</div>
+      <div class="test-text">"TNPSC Group IV preparation made easy. Tamil GS + Aptitude combined mock tests. The publisher updates new tests instantly — always fresh content."</div>
+      <div class="test-author">
+        <div class="test-avatar" style="background:#fef3c7;">🧑</div>
+        <div><div class="test-name">Senthil M.</div><div class="test-exam">TNPSC Group IV</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<div class="cta-section">
+  <div class="cta-title">Ready to Start Preparing?</div>
+  <div class="cta-sub">Join thousands of students preparing smarter with AQZS Education. Free to start, no credit card needed.</div>
+  <div class="cta-btns">
+    <a href="/student.html" class="btn-cta-dark">🚀 Start Learning for Free</a>
+    <a href="/publisher.html" class="btn-cta-outline">📝 Publisher Portal</a>
+  </div>
+  <div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+    <a href="#" class="footer-app-btn" style="background:#1a1a2e;border-color:#333;">
+      <span style="font-size:18px;">📱</span> Get it on Google Play
+    </a>
+    <a href="/api/v1/health" class="footer-app-btn" style="background:#1a1a2e;border-color:#333;">
+      <span style="font-size:16px;">🔗</span> API Health Check
+    </a>
+  </div>
+</div>
+
+<!-- ── Footer ── -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">AQZS <span>Education</span></div>
+      <div class="footer-desc">Smart exam preparation platform for NEET, JEE, CBSE, State Boards, UPSC, SSC, Bank Exams, Olympiads and all competitive exams across India.</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.4);">Rexu Technologies · Package: com.rexutechnologies.aqzs</div>
+    </div>
+    <div>
+      <div class="footer-heading">Entrance Exams</div>
+      <a href="/student.html" class="footer-link">NEET UG</a>
+      <a href="/student.html" class="footer-link">JEE Main &amp; Advanced</a>
+      <a href="/student.html" class="footer-link">CUET</a>
+      <a href="/student.html" class="footer-link">CLAT</a>
+      <a href="/student.html" class="footer-link">UPSC CSE</a>
+    </div>
+    <div>
+      <div class="footer-heading">Board Exams</div>
+      <a href="/student.html" class="footer-link">CBSE Class X &amp; XII</a>
+      <a href="/student.html" class="footer-link">IGCSE Cambridge</a>
+      <a href="/student.html" class="footer-link">IB Diploma</a>
+      <a href="/student.html" class="footer-link">State Boards (All 28)</a>
+      <a href="/student.html" class="footer-link">TNPSC Groups</a>
+    </div>
+    <div>
+      <div class="footer-heading">Platform</div>
+      <a href="/publisher.html" class="footer-link">Publisher Portal</a>
+      <a href="/student.html" class="footer-link">Student App</a>
+      <a href="/api/v1/health" class="footer-link">API Status</a>
+      <a href="#" class="footer-link">Privacy Policy</a>
+      <a href="#" class="footer-link">Terms of Service</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 Rexu Technologies. All rights reserved. AQZS Education v1.0.0</div>
+    <div class="footer-links-row">
+      <a href="#" class="footer-link" style="font-size:12px;">Privacy</a>
+      <a href="#" class="footer-link" style="font-size:12px;">Terms</a>
+      <a href="#" class="footer-link" style="font-size:12px;">Contact</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
