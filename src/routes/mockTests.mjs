@@ -297,9 +297,10 @@ router.patch('/:id/status', requireAuth, requirePermission('test:publish'), asyn
 
 // ── Student Mock Test Attempt Engine ────────────────────────────────────────
 
-router.post('/:id/attempts/start', requireAuth, async (req, res) => {
+router.post('/:id/attempts/start', optionalAuth, async (req, res) => {
   const prisma = await db();
   const deviceId = String(req.body.deviceId || req.headers['x-device-id'] || 'android-default');
+  const userId = req.auth?.sub || null;
   const test = await prisma.mockTest.findUnique({
     where: { id: req.params.id },
     include: {
@@ -323,15 +324,18 @@ router.post('/:id/attempts/start', requireAuth, async (req, res) => {
     return res.status(403).json({ error: 'Mock test window has ended' });
   }
 
-  const entitlement = await checkUserExamEntitlement(req.auth.sub, test.examOrBoardId, test.accessTier, test.requiredPlanIds);
-  if (!entitlement.allowed) {
-    return res.status(403).json({ error: 'Subscription required for this mock test', reason: entitlement.reason });
+  // For unauthenticated users, allow free access to all tests
+  if (userId) {
+    const entitlement = await checkUserExamEntitlement(userId, test.examOrBoardId, test.accessTier, test.requiredPlanIds);
+    if (!entitlement.allowed) {
+      return res.status(403).json({ error: 'Subscription required for this mock test', reason: entitlement.reason });
+    }
   }
 
-  const existingActive = await prisma.testAttempt.findFirst({
-    where: { mockTestId: test.id, userId: req.auth.sub, status: 'ACTIVE' },
+  const existingActive = userId ? await prisma.testAttempt.findFirst({
+    where: { mockTestId: test.id, userId, status: 'ACTIVE' },
     include: { responses: { orderBy: { questionOrder: 'asc' } } },
-  });
+  }) : null;
 
   if (existingActive) {
     if (now > existingActive.expiresAt) {
@@ -350,10 +354,10 @@ router.post('/:id/attempts/start', requireAuth, async (req, res) => {
     });
   }
 
-  const pastCount = await prisma.testAttempt.count({
-    where: { mockTestId: test.id, userId: req.auth.sub },
-  });
-  if (test.attemptLimit && pastCount >= test.attemptLimit) {
+  const pastCount = userId ? await prisma.testAttempt.count({
+    where: { mockTestId: test.id, userId },
+  }) : 0;
+  if (userId && test.attemptLimit && pastCount >= test.attemptLimit) {
     return res.status(403).json({ error: `Attempt limit (${test.attemptLimit}) reached for this test.` });
   }
 
@@ -363,7 +367,7 @@ router.post('/:id/attempts/start', requireAuth, async (req, res) => {
   const attempt = await prisma.testAttempt.create({
     data: {
       mockTestId: test.id,
-      userId: req.auth.sub,
+      userId,
       attemptNumber: pastCount + 1,
       status: 'ACTIVE',
       activeDeviceId: deviceId,
@@ -440,9 +444,10 @@ router.put('/attempts/:attemptId/responses', requireAuth, async (req, res) => {
   return res.json({ ok: true, syncedCount: parsed.data.updates.length, serverNow: now.toISOString() });
 });
 
-router.post('/attempts/:attemptId/submit', requireAuth, async (req, res) => {
+router.post('/attempts/:attemptId/submit', optionalAuth, async (req, res) => {
   const prisma = await db();
   const idempKey = req.body.submissionIdempKey ? String(req.body.submissionIdempKey) : null;
+  const userId = req.auth?.sub || null;
   if (idempKey) {
     const existingByIdemp = await prisma.testAttempt.findUnique({
       where: { submissionIdempKey: idempKey },
